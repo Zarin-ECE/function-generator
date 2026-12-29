@@ -1,0 +1,68 @@
+Function generator (ECE-2200) - transcribed from the report schematic
+* Simplified models: results are estimates, not bench measurements.
+.param R4VAL=50k R9VAL=5k
+VCC vcc 0 15
+VEE vee 0 -15
+
+* U1: comparator with positive feedback
+XU1 p1 0 u1o OPAMP
+R1 tri p1 100k
+R2 sq p1 100k
+R3 u1o sq 5.1k
+D2 sq z DZ
+D1 0 z DZ
+
+* U2: inverting integrator
+R4 sq n2 {R4VAL}
+C1 n2 tri 1n
+XU2 0 n2 tri OPAMP
+
+* Diode sine shaper
+R5 tri sh 3.15k
+R6 sh 0 1.8k
+D3 sh m DSI
+D4 m sh DSI
+R7 m 0 2.7k
+D5 sh a DSI
+D6 a 0 DSI
+D7 b sh DSI
+D8 0 b DSI
+
+* U3 + complementary output buffer
+XU3 sh fb u3o OPAMP
+Q1 vcc u3o sine QN
+Q2 vee u3o sine QP
+R9 sine fb {R9VAL}
+R8 fb 0 1k
+
+* Behavioural 741: gain 2e5, GBW 1 MHz, slew 0.5 V/us, output about +/-13.5 V
+.subckt OPAMP p n out
+B1 0 x I = 15u*tanh((V(p)-V(n))*159u/15u)
+R1 x 0 1.26g
+C1 x 0 30p
+D1 x hi DCL
+D2 lo x DCL
+VH hi 0 13
+VL lo 0 -13
+E1 y 0 x 0 1
+RO y out 75
+.ends
+
+.model DCL D(IS=1e-12 N=1)
+.model DZ D(IS=1e-12 BV=4.7 IBV=50m RS=5)
+.model DSI D(IS=7n N=1.8 RS=0.04)
+.model QN NPN(IS=14f BF=200)
+.model QP PNP(IS=14f BF=200)
+.ic V(tri)=0 V(sq)=5
+.control
+tran 0.2u 6m 2m uic
+meas tran t1 when v(sq)=0 rise=2
+meas tran t2 when v(sq)=0 rise=3
+let freq = 1/(t2-t1)
+print freq
+meas tran sq_pp pp v(sq)
+meas tran tri_pp pp v(tri)
+meas tran sine_pp pp v(sine)
+wrdata waves.txt v(sq) v(tri) v(sine)
+.endc
+.end

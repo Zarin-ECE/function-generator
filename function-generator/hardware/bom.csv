@@ -1,0 +1,15 @@
+Reference,Part,Value,Quantity
+"U1, U2, U3",Op-amp,LM741,3
+"R1, R2",Resistor,100k,2
+R3,Resistor,5.1k,1
+R5,Resistor,3.15k,1
+R6,Resistor,1.8k,1
+R7,Resistor,2.7k,1
+R8,Resistor,1k,1
+R4,Potentiometer,100k,1
+R9,Potentiometer,10k,1
+C1,Capacitor,1nF,1
+Q1,NPN transistor,2N2222A,1
+Q2,PNP transistor,PN2907A,1
+"D1, D2",Zener diode,1N4732A (4.7V),2
+D3-D8,Diode,1N4007,6
